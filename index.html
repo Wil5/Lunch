@@ -20,9 +20,16 @@
         h1, h2, h3, .font-playful {
             font-family: 'Fredoka', sans-serif;
         }
-        /* Smooth transitions for the runaway button */
-        #no-btn {
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        /* Playful shake animation for the No button so it never disappears */
+        @keyframes wiggleNo {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-8px) rotate(-6deg); }
+            40% { transform: translateX(8px) rotate(6deg); }
+            60% { transform: translateX(-6px) rotate(-4deg); }
+            80% { transform: translateX(6px) rotate(4deg); }
+        }
+        .animate-wiggle {
+            animation: wiggleNo 0.4s ease-in-out;
         }
         /* Subtle floating animation for decorative emojis */
         @keyframes float {
@@ -56,9 +63,9 @@
     <!-- Main Card Container -->
     <main class="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-rose-100 p-6 sm:p-10 text-center relative z-10 transition-all duration-500">
 
-        <!-- STAGE 1: Initial Question ("Will you go lunch with me?") -->
-        <section id="stage-1" class="space-y-6">
-            <div class="w-28 h-28 mx-auto bg-rose-100 rounded-full flex items-center justify-center text-6xl shadow-inner animate-bounce">
+        <!-- STAGE 1: Initial Question + Hunger Meter -->
+        <section id="stage-1" class="space-y-5">
+            <div id="stage-1-emoji" class="w-24 h-24 mx-auto bg-rose-100 rounded-full flex items-center justify-center text-5xl shadow-inner animate-bounce">
                 🥺
             </div>
             <div class="space-y-2">
@@ -71,13 +78,29 @@
                 </p>
             </div>
 
-            <!-- Buttons Area -->
-            <div class="pt-4 flex flex-wrap items-center justify-center gap-4 min-h-[80px] relative">
-                <button id="yes-btn-1" class="px-8 py-3.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-playful font-semibold text-xl rounded-2xl shadow-lg shadow-rose-200 transform hover:scale-105 active:scale-95 transition-all cursor-pointer z-20">
+            <!-- HUNGER METER (Builds up every time "No" is clicked) -->
+            <div class="bg-orange-50/90 border border-orange-200 rounded-2xl p-3.5 text-left space-y-2 shadow-inner">
+                <div class="flex items-center justify-between text-xs font-bold">
+                    <span class="text-orange-700 uppercase tracking-wider flex items-center gap-1">
+                        🔥 Hunger Meter
+                    </span>
+                    <span id="hunger-status" class="text-rose-600">0% — Mildly Peckish 😋</span>
+                </div>
+                <div class="w-full h-4 bg-orange-200/70 rounded-full overflow-hidden p-0.5">
+                    <div id="hunger-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-600 rounded-full transition-all duration-300"></div>
+                </div>
+                <p id="hunger-caption" class="text-[11px] text-orange-600/80 text-center">
+                    Warning: Clicking "No" makes the stomach growl louder!
+                </p>
+            </div>
+
+            <!-- Buttons Area (No button flies around within the visible screen) -->
+            <div class="pt-2 flex flex-wrap items-center justify-center gap-4 min-h-[76px]">
+                <button id="yes-btn-1" class="px-8 py-3.5 bg-gradient-to-r from-rose-500 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-playful font-semibold text-xl rounded-2xl shadow-lg shadow-rose-200 transform hover:scale-105 active:scale-95 transition-all cursor-pointer">
                     Yes! 😋
                 </button>
 
-                <button id="no-btn" class="px-7 py-3.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-playful font-semibold text-lg rounded-2xl shadow-md cursor-pointer z-30">
+                <button id="no-btn" class="px-7 py-3.5 bg-gray-200 hover:bg-gray-300 text-gray-700 font-playful font-semibold text-lg rounded-2xl shadow-md active:scale-95 transition-all duration-300 ease-out cursor-pointer z-30">
                     No 😢
                 </button>
             </div>
@@ -105,81 +128,133 @@
             </div>
         </section>
 
-        <!-- STAGE 3: Wheel of Fortune -->
-        <section id="stage-3" class="hidden space-y-5">
+        <!-- STAGE 3: Wheel 1 — Pick Location -->
+        <section id="stage-3" class="hidden space-y-4">
             <div class="space-y-1">
-                <span class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold tracking-wider uppercase">Lunch Destiny</span>
+                <span class="inline-block px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-semibold tracking-wider uppercase">Step 1 of 2 • Area</span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">
-                    Spin to Pick Our Spot! 🎡
+                    Spin to Pick Our Area! 🗺️
                 </h2>
                 <p class="text-gray-500 text-xs sm:text-sm">
-                    Let fate decide where we're eating today.
+                    Where in Singapore are we heading?
                 </p>
             </div>
 
-            <!-- Wheel Container -->
-            <div class="relative w-full max-w-[320px] sm:max-w-[360px] aspect-square mx-auto my-2 flex items-center justify-center">
-                <!-- Top Pointer Arrow -->
-                <div id="wheel-pointer" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+            <!-- Wheel 1 Container -->
+            <div class="relative w-full max-w-[310px] sm:max-w-[340px] aspect-square mx-auto my-2 flex items-center justify-center">
+                <div id="wheel-pointer-1" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
                     <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M18 42L2.41154 12L33.5885 12L18 42Z" fill="#E11D48"/>
                         <circle cx="18" cy="12" r="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="3"/>
                     </svg>
                 </div>
 
-                <!-- Responsive Canvas -->
-                <canvas id="wheel-canvas" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+                <canvas id="wheel-canvas-1" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
 
-                <!-- Center Hub Button -->
-                <button id="spin-btn" class="absolute w-16 h-16 sm:w-20 sm:h-20 bg-white hover:bg-rose-50 text-rose-600 font-playful font-bold text-sm sm:text-base rounded-full shadow-lg border-4 border-rose-500 flex items-center justify-center uppercase tracking-wide transform hover:scale-105 active:scale-95 transition-all cursor-pointer z-10">
+                <button id="spin-btn-1" class="absolute w-16 h-16 sm:w-20 sm:h-20 bg-white hover:bg-rose-50 text-rose-600 font-playful font-bold text-sm sm:text-base rounded-full shadow-lg border-4 border-rose-500 flex items-center justify-center uppercase tracking-wide transform hover:scale-105 active:scale-95 transition-all cursor-pointer z-10">
                     SPIN
                 </button>
             </div>
 
-            <p id="spin-hint" class="text-xs text-gray-400">Tap SPIN in the center of the wheel!</p>
+            <p id="spin-hint-1" class="text-xs text-gray-400">Tap SPIN in the center to pick an area!</p>
         </section>
 
-        <!-- STAGE 4: Result & Auto-Email Notification -->
-        <section id="stage-4" class="hidden space-y-6">
-            <div class="w-24 h-24 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-5xl shadow-inner animate-bounce">
+        <!-- STAGE 4: Wheel 2 — Pick Specific Food Place in Selected Area -->
+        <section id="stage-4" class="hidden space-y-4">
+            <div class="space-y-1">
+                <span id="chosen-area-badge" class="inline-block px-3 py-1 bg-rose-100 text-rose-700 rounded-full text-xs font-semibold tracking-wider uppercase">
+                    Step 2 of 2 • Location
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">
+                    Now Spin What to Eat! 🍲
+                </h2>
+                <p id="food-wheel-subtitle" class="text-gray-500 text-xs sm:text-sm">
+                    Top picks in your selected area:
+                </p>
+            </div>
+
+            <!-- Preview Pills of Food Choices in this Location -->
+            <div id="food-options-pills" class="flex flex-wrap justify-center gap-1.5 px-1"></div>
+
+            <!-- Wheel 2 Container -->
+            <div class="relative w-full max-w-[310px] sm:max-w-[340px] aspect-square mx-auto my-2 flex items-center justify-center">
+                <div id="wheel-pointer-2" class="absolute -top-3 left-1/2 -translate-x-1/2 z-20 drop-shadow-md">
+                    <svg width="36" height="42" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18 42L2.41154 12L33.5885 12L18 42Z" fill="#059669"/>
+                        <circle cx="18" cy="12" r="8" fill="#ECFDF5" stroke="#059669" stroke-width="3"/>
+                    </svg>
+                </div>
+
+                <canvas id="wheel-canvas-2" class="w-full h-full rounded-full shadow-xl border-4 border-white"></canvas>
+
+                <button id="spin-btn-2" class="absolute w-16 h-16 sm:w-20 sm:h-20 bg-white hover:bg-emerald-50 text-emerald-600 font-playful font-bold text-sm sm:text-base rounded-full shadow-lg border-4 border-emerald-500 flex items-center justify-center uppercase tracking-wide transform hover:scale-105 active:scale-95 transition-all cursor-pointer z-10">
+                    SPIN
+                </button>
+            </div>
+
+            <p id="spin-hint-2" class="text-xs text-gray-400">Tap SPIN to lock in our exact lunch spot!</p>
+        </section>
+
+        <!-- STAGE 5: Name Entry & Save to Google Sheet ("Lunch Attendance") -->
+        <section id="stage-5" class="hidden space-y-5">
+            <div class="w-20 h-20 mx-auto bg-emerald-100 rounded-full flex items-center justify-center text-4xl shadow-inner animate-bounce">
                 🥳
             </div>
 
             <div class="space-y-2">
-                <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold tracking-wider uppercase">It's Official!</span>
+                <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-700 rounded-full text-xs font-semibold tracking-wider uppercase">Lunch Locked In!</span>
                 <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">
-                    We're going to:
+                    We're eating at:
                 </h2>
-                <div class="py-3 px-6 bg-gradient-to-r from-rose-50 to-orange-50 border-2 border-rose-200 rounded-2xl inline-block">
-                    <p id="selected-location" class="text-2xl sm:text-3xl font-playful font-bold text-rose-600">
-                        Location
+                <div class="py-3 px-5 bg-gradient-to-r from-rose-50 to-orange-50 border-2 border-rose-200 rounded-2xl space-y-0.5">
+                    <p id="final-food-place" class="text-2xl sm:text-3xl font-playful font-bold text-rose-600">
+                        Food Spot
+                    </p>
+                    <p id="final-area-name" class="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                        📍 Location
                     </p>
                 </div>
             </div>
 
-            <!-- Email Sending Status Box -->
-            <div id="email-status-box" class="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-sm text-left space-y-2">
-                <div class="flex items-center gap-2.5">
-                    <div id="email-spinner" class="w-4 h-4 border-2 border-rose-500 border-t-transparent rounded-full animate-spin"></div>
-                    <span id="email-status-text" class="font-medium text-gray-700">Sending lunch confirmation to boywilfred@gmail.com...</span>
+            <!-- Name Form to Save Record to Google Sheet -->
+            <form id="attendance-form" class="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5 text-left space-y-3.5">
+                <div>
+                    <label for="guest-name" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        Enter Your Name to Save Record ✍️
+                    </label>
+                    <input
+                        type="text"
+                        id="guest-name"
+                        required
+                        placeholder="e.g., Sarah / Alex"
+                        class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition-all"
+                    />
                 </div>
-                <p id="email-sub-status" class="text-xs text-gray-500 pl-6">
-                    Notifying Wilfred of your pick automatically...
-                </p>
+
+                <button
+                    type="submit"
+                    id="save-sheet-btn"
+                    class="w-full py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-playful font-bold text-lg rounded-xl shadow-lg shadow-emerald-200 transform hover:scale-[1.02] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                    <span>💾 Save to Lunch Attendance</span>
+                </button>
+            </form>
+
+            <!-- Save Status Banner -->
+            <div id="save-status-box" class="hidden rounded-2xl p-4 text-sm text-left space-y-1.5 border">
+                <div class="flex items-center gap-2 font-semibold" id="save-status-title"></div>
+                <p class="text-xs" id="save-status-desc"></p>
             </div>
 
-            <!-- Action Buttons (Fallback Mail App + Copy Message) -->
-            <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                <a id="mailto-fallback-btn" href="#" class="flex-1 py-3 px-4 bg-rose-500 hover:bg-rose-600 text-white font-playful font-semibold rounded-xl shadow transition-all flex items-center justify-center gap-2 text-sm sm:text-base">
-                    <span>✉️ Open in Email App</span>
-                </a>
-                <button id="copy-btn" class="flex-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-playful font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
-                    <span>📋 Copy Details</span>
+            <!-- Copy Backup Button -->
+            <div class="pt-1">
+                <button id="copy-btn" type="button" class="w-full py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-playful font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                    <span>📋 Copy Choice Summary</span>
                 </button>
             </div>
 
             <div id="toast-msg" class="hidden text-xs font-medium text-emerald-600 bg-emerald-50 py-1.5 px-3 rounded-lg">
-                Copied to clipboard! Ready to paste & send.
+                Copied to clipboard!
             </div>
         </section>
 
@@ -187,9 +262,10 @@
 
     <script>
         // ==========================================
-        // CONFIGURATION & STATE
+        // CONFIGURATION & DATA
         // ==========================================
-        const TARGET_EMAIL = "boywilfred@gmail.com";
+        const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxlNp_KggOfoCkE6zmkH0D8agXR6Z0dNZVV5dEGMY1CAQnEVEp3xsV30qoG40RU3HNo/exec";
+
         const LOCATIONS = [
             "Dhoby Ghaut",
             "Farrer Park",
@@ -200,313 +276,467 @@
             "HarbourFront"
         ];
 
-        // Vibrant, harmonious color palette for the 7 wheel slices
+        const FOOD_SPOTS_BY_LOCATION = {
+            "Dhoby Ghaut": [
+                "Five Guys (Plaza Sing)",
+                "Haidilao Hot Pot",
+                "Tim Ho Wan",
+                "Nana Original Thai",
+                "Arteastiq Bistro",
+                "Koi & Snacks"
+            ],
+            "Farrer Park": [
+                "Ng Ah Sio Bak Kut Teh",
+                "Swee Choon Dim Sum",
+                " Muthu's Curry",
+                "The Bravery Cafe",
+                "Scissors Cut Curry Rice",
+                "Old Hen Coffee"
+            ],
+            "Tekka Market": [
+                "Allauddin's Briyani",
+                "Heng Gi Goose & Duck",
+                "Whampoa Prawn Noodle",
+                "Yakader Muslim Food",
+                "Temasek Indian Rojak",
+                "545 Whampoa Prawn"
+            ],
+            "Bugis": [
+                "Ma La Xiang Guo",
+                "Albert Centre Hawker",
+                "Poulet (Bugis+)",
+                "Josh's Grill",
+                "Suki-Ya Buffet",
+                "Zam Zam Murtabak"
+            ],
+            "Chinatown": [
+                "Tian Tian Chicken Rice",
+                "Liao Fan Hawker Chan",
+                "Song Fa Bak Kut Teh",
+                "Yum Cha Dim Sum",
+                "Hong Lim Curry Mee",
+                "Ri Ri Hong Mala"
+            ],
+            "Suntec City": [
+                "Shake Shack",
+                "Din Tai Fung",
+                "Marché Mövenpick",
+                "Guzman y Gomez",
+                "Genki Sushi",
+                "Monster Curry"
+            ],
+            "HarbourFront": [
+                "VivoCity Food Republic",
+                "Beauty in The Pot",
+                "Tajimaya Yakiniku",
+                "Brotzeit German",
+                "Dian Xiao Er",
+                "Seah Im Food Centre"
+            ]
+        };
+
         const SLICE_COLORS = [
-            "#FF6B6B", // Coral Red
-            "#FF9F43", // Warm Orange
-            "#FECA57", // Sunny Yellow
-            "#1DD1A1", // Mint Green
-            "#48DBFB", // Sky Blue
-            "#5F27CD", // Royal Purple
-            "#FF9FF3"  // Pastel Pink
+            "#FFADAD",
+            "#FFD6A5",
+            "#FDFFB6",
+            "#CAFFBF",
+            "#9BF6FF",
+            "#A0C4FF",
+            "#BDB2FF"
         ];
 
-        const PLAYFUL_NO_MESSAGES = [
-            "Nice try! 😉",
-            "Too slow! 🏃‍♂️💨",
-            "Wrong button! 😜",
-            "Error 404: 'No' not found!",
-            "Are you sure you didn't mean Yes? 👀",
-            "Missed me! 🍔",
-            "Just click Yes already! 😂"
+        const HUNGER_LEVELS = [
+            { pct: 15, label: "15% — Stomach Rumbling 🤤", emoji: "🥺", msg: "Are you sure? My tummy just made a noise..." },
+            { pct: 30, label: "30% — Getting Hungry 🍜", emoji: "😢", msg: "Come on, good food awaits!" },
+            { pct: 50, label: "50% — Half Starving 😫", emoji: "😭", msg: "My energy bar is dropping fast!" },
+            { pct: 70, label: "70% — Critically Hungry 🚨", emoji: "😵‍💫", msg: "I might faint if we don't pick a spot soon!" },
+            { pct: 85, label: "85% — Danger Zone 🔥", emoji: "😡", msg: "Warning: Entering extreme hunger territory!" },
+            { pct: 100, label: "100% — HANGRY ALERT! 🦖", emoji: "🤬", msg: "EMERGENCY! Click YES before I eat my phone!" }
         ];
 
-        let noHoverCount = 0;
-        let currentAngle = 0;
-        let isSpinning = false;
-        let chosenPlace = "";
-
-        // DOM Elements
+        // ==========================================
+        // DOM ELEMENTS & STATE
+        // ==========================================
         const stage1 = document.getElementById("stage-1");
         const stage2 = document.getElementById("stage-2");
         const stage3 = document.getElementById("stage-3");
         const stage4 = document.getElementById("stage-4");
+        const stage5 = document.getElementById("stage-5");
 
-        const noBtn = document.getElementById("no-btn");
         const yesBtn1 = document.getElementById("yes-btn-1");
+        const noBtn = document.getElementById("no-btn");
         const yesBtn2 = document.getElementById("yes-btn-2");
+
+        const stage1Emoji = document.getElementById("stage-1-emoji");
         const subtext1 = document.getElementById("subtext-1");
+        const hungerBar = document.getElementById("hunger-bar");
+        const hungerStatus = document.getElementById("hunger-status");
+        const hungerCaption = document.getElementById("hunger-caption");
 
-        const canvas = document.getElementById("wheel-canvas");
-        const ctx = canvas.getContext("2d");
-        const spinBtn = document.getElementById("spin-btn");
-        const wheelPointer = document.getElementById("wheel-pointer");
+        const canvas1 = document.getElementById("wheel-canvas-1");
+        const ctx1 = canvas1.getContext("2d");
+        const spinBtn1 = document.getElementById("spin-btn-1");
+        const wheelPointer1 = document.getElementById("wheel-pointer-1");
+
+        const canvas2 = document.getElementById("wheel-canvas-2");
+        const ctx2 = canvas2.getContext("2d");
+        const spinBtn2 = document.getElementById("spin-btn-2");
+        const wheelPointer2 = document.getElementById("wheel-pointer-2");
+
+        let noClickCount = 0;
+        let currentAngle1 = 0;
+        let currentAngle2 = 0;
+        let isSpinning = false;
+        let chosenLocation = "";
+        let chosenFoodSpot = "";
 
         // ==========================================
-        // STAGE 1: RUNAWAY "NO" BUTTON LOGIC
+        // STAGE 1: FLYING "NO" BUTTON (WITHIN SCREEN) + HUNGER METER
         // ==========================================
-        function moveNoButton(e) {
-            if (e) e.preventDefault();
-            noHoverCount++;
+        function flyNoButtonWithinScreen() {
+            const btnRect = noBtn.getBoundingClientRect();
+            const padding = 20;
 
-            // Update playful subtext
-            const msgIndex = (noHoverCount - 1) % PLAYFUL_NO_MESSAGES.length;
-            subtext1.textContent = PLAYFUL_NO_MESSAGES[msgIndex];
-            subtext1.classList.add("text-rose-500", "font-medium");
+            // Calculate safe boundaries strictly inside the visible viewport
+            const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+            const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
 
-            // Make Yes button slightly bigger each time they try to click No
-            const scale = Math.min(1 + noHoverCount * 0.06, 1.45);
-            yesBtn1.style.transform = `scale(${scale})`;
+            const randomX = Math.floor(padding + Math.random() * (maxX - padding));
+            const randomY = Math.floor(padding + Math.random() * (maxY - padding));
 
-            // Switch No button to fixed positioning so it can roam safely within viewport
-            if (noBtn.style.position !== "fixed") {
-                const rect = noBtn.getBoundingClientRect();
-                noBtn.style.position = "fixed";
-                noBtn.style.left = `${rect.left}px`;
-                noBtn.style.top = `${rect.top}px`;
-            }
-
-            // Calculate safe boundaries inside the visible screen
-            const padding = 24;
-            const btnWidth = noBtn.offsetWidth || 100;
-            const btnHeight = noBtn.offsetHeight || 50;
-
-            const maxX = window.innerWidth - btnWidth - padding;
-            const maxY = window.innerHeight - btnHeight - padding;
-
-            // Ensure new position is noticeably far from current position
-            let newX, newY;
-            const currentX = parseFloat(noBtn.style.left) || 0;
-            const currentY = parseFloat(noBtn.style.top) || 0;
-
-            let attempts = 0;
-            do {
-                newX = Math.max(padding, Math.floor(Math.random() * maxX));
-                newY = Math.max(padding, Math.floor(Math.random() * maxY));
-                attempts++;
-            } while (
-                Math.hypot(newX - currentX, newY - currentY) < 120 &&
-                attempts < 15
-            );
-
-            noBtn.style.left = `${newX}px`;
-            noBtn.style.top = `${newY}px`;
+            // Move to fixed positioning once it starts flying so it glides smoothly anywhere on screen
+            noBtn.style.position = "fixed";
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.margin = "0";
         }
 
-        // Trigger evasion on mouse hover AND mobile touch
-        noBtn.addEventListener("mouseover", moveNoButton);
-        noBtn.addEventListener("touchstart", moveNoButton, { passive: false });
-        noBtn.addEventListener("click", moveNoButton);
+        function handleNoInteraction(e) {
+            if (e) e.preventDefault();
+            noClickCount++;
+
+            // Fly to a new random spot safely inside the screen
+            flyNoButtonWithinScreen();
+
+            // Calculate hunger stage
+            const levelIndex = Math.min(noClickCount - 1, HUNGER_LEVELS.length - 1);
+            const level = HUNGER_LEVELS[levelIndex];
+
+            // Update Hunger Meter UI
+            hungerBar.style.width = `${level.pct}%`;
+            hungerStatus.textContent = level.label;
+            stage1Emoji.textContent = level.emoji;
+            subtext1.textContent = level.msg;
+            subtext1.classList.add("text-rose-600", "font-semibold");
+
+            if (level.pct === 100) {
+                hungerCaption.textContent = "🚨 MAXIMUM HUNGER REACHED! Click YES immediately!";
+                hungerCaption.classList.add("font-bold", "text-rose-600");
+            } else {
+                hungerCaption.textContent = `Dodged ${noClickCount} time${noClickCount > 1 ? "s" : ""} — Hunger rising!`;
+            }
+
+            // Grow Yes button slightly so it looks extra inviting
+            const yesScale = Math.min(1 + noClickCount * 0.05, 1.3);
+            yesBtn1.style.transform = `scale(${yesScale})`;
+        }
+
+        // Trigger flight & hunger buildup whenever clicked or tapped
+        noBtn.addEventListener("click", handleNoInteraction);
+        noBtn.addEventListener("touchstart", handleNoInteraction, { passive: false });
+
+        // Keep the flying No button clamped inside the screen if window resizes
+        window.addEventListener("resize", () => {
+            if (noBtn.style.position === "fixed" && !stage1.classList.contains("hidden")) {
+                flyNoButtonWithinScreen();
+            }
+        });
 
         // Proceed to Stage 2 ("Are you sure????")
         yesBtn1.addEventListener("click", () => {
-            noBtn.style.display = "none"; // Hide runaway button
+            noBtn.classList.add("hidden"); // Hide floating No button when moving to Stage 2
             stage1.classList.add("hidden");
             stage2.classList.remove("hidden");
         });
 
         // ==========================================
-        // STAGE 2: CONFIRMATION -> STAGE 3 (WHEEL)
+        // STAGE 2 -> STAGE 3 (LOCATION WHEEL)
         // ==========================================
         yesBtn2.addEventListener("click", () => {
             stage2.classList.add("hidden");
             stage3.classList.remove("hidden");
-            resizeAndDrawWheel();
+            resizeAndDrawWheel(canvas1, ctx1, LOCATIONS, currentAngle1);
         });
 
         // ==========================================
-        // STAGE 3: WHEEL OF FORTUNE RENDERING & SPIN
+        // REUSABLE WHEEL DRAWING & SPIN ENGINE
         // ==========================================
-        function resizeAndDrawWheel() {
-            const container = canvas.parentElement;
+        function resizeAndDrawWheel(canvasEl, context, items, angleOffset) {
+            const container = canvasEl.parentElement;
             const dpr = window.devicePixelRatio || 1;
             const size = container.clientWidth;
 
-            canvas.width = size * dpr;
-            canvas.height = size * dpr;
-            ctx.scale(dpr, dpr);
+            canvasEl.width = size * dpr;
+            canvasEl.height = size * dpr;
+            context.setTransform(1, 0, 0, 1, 0, 0);
+            context.scale(dpr, dpr);
 
-            drawWheel(size);
+            drawWheel(context, size, items, angleOffset);
         }
 
-        function drawWheel(size) {
+        function drawWheel(context, size, items, angleOffset) {
             const center = size / 2;
             const radius = center - 6;
-            const numSlices = LOCATIONS.length;
+            const numSlices = items.length;
             const arc = (2 * Math.PI) / numSlices;
 
-            ctx.clearRect(0, 0, size, size);
+            context.clearRect(0, 0, size, size);
 
             for (let i = 0; i < numSlices; i++) {
-                const angle = currentAngle + i * arc;
+                const angle = angleOffset + i * arc;
 
-                // Draw slice
-                ctx.beginPath();
-                ctx.moveTo(center, center);
-                ctx.arc(center, center, radius, angle, angle + arc);
-                ctx.closePath();
+                context.beginPath();
+                context.moveTo(center, center);
+                context.arc(center, center, radius, angle, angle + arc);
+                context.closePath();
 
-                ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = "#ffffff";
-                ctx.stroke();
+                context.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+                context.fill();
+                context.lineWidth = 2;
+                context.strokeStyle = "#ffffff";
+                context.stroke();
 
-                // Draw slice label
-                ctx.save();
-                ctx.translate(center, center);
-                ctx.rotate(angle + arc / 2);
-                ctx.textAlign = "right";
-                ctx.fillStyle = "#1f2937";
-                ctx.font = `bold ${Math.max(12, Math.floor(size * 0.043))}px 'Fredoka', sans-serif`;
+                // Draw slice text
+                context.save();
+                context.translate(center, center);
+                context.rotate(angle + arc / 2);
+                context.textAlign = "right";
+                context.fillStyle = "#1f2937";
 
-                // Subtle white shadow for crisp legibility
-                ctx.shadowColor = "rgba(255, 255, 255, 0.65)";
-                ctx.shadowBlur = 4;
+                // Adjust font size dynamically for longer restaurant names
+                const baseFontSize = Math.max(10, Math.floor(size * 0.036));
+                context.font = `bold ${baseFontSize}px 'Fredoka', sans-serif`;
+                context.shadowColor = "rgba(255, 255, 255, 0.7)";
+                context.shadowBlur = 4;
 
-                ctx.fillText(LOCATIONS[i], radius - 18, 5);
-                ctx.restore();
+                const label = items[i].length > 20 ? items[i].slice(0, 18) + "…" : items[i];
+                context.fillText(label, radius - 14, 4);
+                context.restore();
             }
         }
 
         window.addEventListener("resize", () => {
             if (!stage3.classList.contains("hidden")) {
-                resizeAndDrawWheel();
+                resizeAndDrawWheel(canvas1, ctx1, LOCATIONS, currentAngle1);
+            }
+            if (!stage4.classList.contains("hidden") && chosenLocation) {
+                resizeAndDrawWheel(canvas2, ctx2, FOOD_SPOTS_BY_LOCATION[chosenLocation], currentAngle2);
             }
         });
 
-        function spinWheel() {
+        function executeSpin({ canvasEl, context, items, pointerEl, spinButtonEl, getAngle, setAngle, onComplete }) {
             if (isSpinning) return;
             isSpinning = true;
-            spinBtn.disabled = true;
-            spinBtn.classList.add("opacity-75", "cursor-not-allowed");
-            wheelPointer.classList.add("pointer-ticking");
+            spinButtonEl.disabled = true;
+            spinButtonEl.classList.add("opacity-75", "cursor-not-allowed");
+            pointerEl.classList.add("pointer-ticking");
 
-            // Randomize spin duration (4.5s - 6s) and rotations (6 to 10 full spins)
-            const spinDuration = 4800 + Math.random() * 1200;
-            const extraSpins = (6 + Math.floor(Math.random() * 5)) * 2 * Math.PI;
+            const spinDuration = 4200 + Math.random() * 1000;
+            const extraSpins = (6 + Math.floor(Math.random() * 4)) * 2 * Math.PI;
             const randomOffset = Math.random() * 2 * Math.PI;
             const totalRotation = extraSpins + randomOffset;
 
-            const startAngle = currentAngle;
+            const startAngle = getAngle();
             const startTime = performance.now();
 
             function animateSpin(now) {
                 const elapsed = now - startTime;
                 const progress = Math.min(elapsed / spinDuration, 1);
-
-                // Quartic ease-out for realistic deceleration
                 const easeOut = 1 - Math.pow(1 - progress, 4);
-                currentAngle = startAngle + totalRotation * easeOut;
 
-                const size = canvas.parentElement.clientWidth;
-                drawWheel(size);
+                const updatedAngle = startAngle + totalRotation * easeOut;
+                setAngle(updatedAngle);
+
+                const size = canvasEl.parentElement.clientWidth;
+                drawWheel(context, size, items, updatedAngle);
 
                 if (progress < 1) {
                     requestAnimationFrame(animateSpin);
                 } else {
                     isSpinning = false;
-                    wheelPointer.classList.remove("pointer-ticking");
-                    determineWinner();
+                    pointerEl.classList.remove("pointer-ticking");
+
+                    const numSlices = items.length;
+                    const arc = (2 * Math.PI) / numSlices;
+                    const pointerAngle = (3 * Math.PI) / 2;
+                    const normalizedCurrent = ((updatedAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                    const relativeAngle = ((pointerAngle - normalizedCurrent) + 2 * Math.PI) % (2 * Math.PI);
+                    const winningIndex = Math.floor(relativeAngle / arc) % numSlices;
+
+                    onComplete(items[winningIndex]);
                 }
             }
 
             requestAnimationFrame(animateSpin);
         }
 
-        function determineWinner() {
-            const numSlices = LOCATIONS.length;
-            const arc = (2 * Math.PI) / numSlices;
+        // ==========================================
+        // SPIN 1: PICK LOCATION -> UNLOCK STAGE 4
+        // ==========================================
+        spinBtn1.addEventListener("click", () => {
+            executeSpin({
+                canvasEl: canvas1,
+                context: ctx1,
+                items: LOCATIONS,
+                pointerEl: wheelPointer1,
+                spinButtonEl: spinBtn1,
+                getAngle: () => currentAngle1,
+                setAngle: (val) => { currentAngle1 = val; },
+                onComplete: (selectedArea) => {
+                    chosenLocation = selectedArea;
+                    triggerConfetti();
 
-            // The pointer is at the top (3 * Math.PI / 2 or -Math.PI / 2)
-            const pointerAngle = (3 * Math.PI) / 2;
-            const normalizedCurrent = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-            const relativeAngle = ((pointerAngle - normalizedCurrent) + 2 * Math.PI) % (2 * Math.PI);
+                    setTimeout(() => {
+                        setupFoodWheelStage(selectedArea);
+                    }, 850);
+                }
+            });
+        });
 
-            const winningIndex = Math.floor(relativeAngle / arc) % numSlices;
-            chosenPlace = LOCATIONS[winningIndex];
+        // ==========================================
+        // STAGE 4: SETUP & SPIN FOOD PLACE WHEEL
+        // ==========================================
+        function setupFoodWheelStage(area) {
+            stage3.classList.add("hidden");
+            stage4.classList.remove("hidden");
 
-            // Celebrate & transition to final screen
-            triggerConfetti();
-            setTimeout(() => {
-                showResultAndSendEmail(chosenPlace);
-            }, 900);
+            const foodSpots = FOOD_SPOTS_BY_LOCATION[area] || ["Surprise Cafe"];
+            document.getElementById("chosen-area-badge").textContent = `📍 Area: ${area}`;
+            document.getElementById("food-wheel-subtitle").textContent = `Food places in ${area}:`;
+
+            // Render pills listing all food places in this area
+            const pillsContainer = document.getElementById("food-options-pills");
+            pillsContainer.innerHTML = "";
+            foodSpots.forEach((spot) => {
+                const pill = document.createElement("span");
+                pill.className = "px-2.5 py-1 bg-orange-50 border border-orange-200 text-orange-800 rounded-full text-[11px] font-medium";
+                pill.textContent = spot;
+                pillsContainer.appendChild(pill);
+            });
+
+            resizeAndDrawWheel(canvas2, ctx2, foodSpots, currentAngle2);
         }
 
-        spinBtn.addEventListener("click", spinWheel);
+        spinBtn2.addEventListener("click", () => {
+            const foodSpots = FOOD_SPOTS_BY_LOCATION[chosenLocation];
+            executeSpin({
+                canvasEl: canvas2,
+                context: ctx2,
+                items: foodSpots,
+                pointerEl: wheelPointer2,
+                spinButtonEl: spinBtn2,
+                getAngle: () => currentAngle2,
+                setAngle: (val) => { currentAngle2 = val; },
+                onComplete: (selectedFood) => {
+                    chosenFoodSpot = selectedFood;
+                    triggerConfetti();
+
+                    setTimeout(() => {
+                        showFinalSaveStage();
+                    }, 850);
+                }
+            });
+        });
 
         // ==========================================
-        // STAGE 4: CELEBRATION & EMAIL DISPATCH
+        // STAGE 5: SAVE TO GOOGLE SHEET ("LUNCH ATTENDANCE")
         // ==========================================
+        function showFinalSaveStage() {
+            stage4.classList.add("hidden");
+            stage5.classList.remove("hidden");
+
+            document.getElementById("final-food-place").textContent = chosenFoodSpot;
+            document.getElementById("final-area-name").textContent = `📍 ${chosenLocation}`;
+        }
+
         function triggerConfetti() {
             if (typeof confetti === "function") {
                 confetti({
-                    particleCount: 90,
+                    particleCount: 85,
                     spread: 70,
                     origin: { y: 0.6 }
                 });
             }
         }
 
-        async function showResultAndSendEmail(location) {
-            stage3.classList.add("hidden");
-            stage4.classList.remove("hidden");
+        document.getElementById("attendance-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById("guest-name");
+            const personName = nameInput.value.trim();
+            if (!personName) return;
 
-            document.getElementById("selected-location").textContent = location;
+            const saveBtn = document.getElementById("save-sheet-btn");
+            const statusBox = document.getElementById("save-status-box");
+            const statusTitle = document.getElementById("save-status-title");
+            const statusDesc = document.getElementById("save-status-desc");
 
-            const subject = encodeURIComponent(`Lunch Confirmed! 🍜 (${location})`);
-            const bodyText = `Hey Wilfred! I clicked YES to lunch, and the Wheel of Fortune picked: ${location}! Let's plan when to go! 😋`;
-            const mailtoUrl = `mailto:${TARGET_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = `<div class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>Saving...</span>`;
 
-            const mailtoFallbackBtn = document.getElementById("mailto-fallback-btn");
-            mailtoFallbackBtn.href = mailtoUrl;
+            const recordPayload = {
+                timestamp: new Date().toLocaleString("en-SG", { timeZone: "Asia/Singapore" }),
+                name: personName,
+                location: chosenLocation,
+                foodSpot: chosenFoodSpot,
+                choiceSummary: `${chosenFoodSpot} (${chosenLocation})`
+            };
 
-            const statusText = document.getElementById("email-status-text");
-            const subStatus = document.getElementById("email-sub-status");
-            const spinner = document.getElementById("email-spinner");
-            const statusBox = document.getElementById("email-status-box");
+            // Save locally as backup in browser
+            const existingRecords = JSON.parse(localStorage.getItem("lunch_attendance_records") || "[]");
+            existingRecords.push(recordPayload);
+            localStorage.setItem("lunch_attendance_records", JSON.stringify(existingRecords));
 
-            // Attempt silent background email delivery via FormSubmit AJAX endpoint
+            statusBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "text-emerald-800", "bg-amber-50", "border-amber-200", "text-amber-800");
+
+            if (!GOOGLE_SHEET_WEB_APP_URL) {
+                // Friendly reminder if the Apps Script URL hasn't been pasted yet
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<span>✅ Saved Locally!</span>`;
+                statusBox.classList.add("bg-amber-50", "border-amber-200", "text-amber-800");
+                statusTitle.textContent = `⚠️ Google Sheet Link Not Connected Yet`;
+                statusDesc.textContent = `Recorded "${personName} — ${chosenFoodSpot} (${chosenLocation})" in browser memory. Follow the Google Sheet Setup Guide to paste your Apps Script Web App URL into index.html so it writes directly to your "Lunch Attendance" sheet!`;
+                return;
+            }
+
             try {
-                const response = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
+                // Send POST request to Google Apps Script Web App
+                await fetch(GOOGLE_SHEET_WEB_APP_URL, {
                     method: "POST",
+                    mode: "no-cors",
                     headers: {
-                        "Content-Type": "application/json",
-                        "Accept": "application/json"
+                        "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({
-                        _subject: `🍜 Lunch Pick: ${location}!`,
-                        Answer: "YES! (Confirmed twice!)",
-                        Selected_Lunch_Location: location,
-                        Message: bodyText
-                    })
+                    body: JSON.stringify(recordPayload)
                 });
 
-                if (response.ok) {
-                    spinner.classList.add("hidden");
-                    statusBox.classList.remove("bg-gray-50", "border-gray-200");
-                    statusBox.classList.add("bg-emerald-50", "border-emerald-200");
-                    statusText.innerHTML = `✅ Notification sent to <strong>${TARGET_EMAIL}</strong>!`;
-                    subStatus.textContent = "Wilfred has been notified of your lunch pick. (If this is the first time using the form, Wilfred may need to click 'Activate' in his inbox once!)";
-                } else {
-                    throw new Error("FormSubmit requires activation or returned non-200");
-                }
+                saveBtn.innerHTML = `<span>✅ Saved to Google Sheet!</span>`;
+                statusBox.classList.add("bg-emerald-50", "border-emerald-200", "text-emerald-800");
+                statusTitle.textContent = `🎉 Attendance Recorded for ${personName}!`;
+                statusDesc.textContent = `Saved "${chosenFoodSpot} (${chosenLocation})" directly into your Lunch Attendance Google Sheet.`;
+                nameInput.disabled = true;
             } catch (err) {
-                // Graceful fallback: update status & automatically open default mail client
-                spinner.classList.add("hidden");
-                statusBox.classList.remove("bg-gray-50", "border-gray-200");
-                statusBox.classList.add("bg-amber-50", "border-amber-200");
-                statusText.innerHTML = `📩 Ready to send to <strong>${TARGET_EMAIL}</strong>!`;
-                subStatus.textContent = "Opening your email app or tap 'Open in Email App' below to send!";
-
-                // Trigger mailto automatically as a seamless backup
-                window.location.href = mailtoUrl;
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = `<span>💾 Retry Save</span>`;
+                statusBox.classList.add("bg-rose-50", "border-rose-200", "text-rose-800");
+                statusTitle.textContent = `❌ Could not reach Google Sheet`;
+                statusDesc.textContent = `Please check your internet connection and try clicking Save again.`;
             }
-        }
+        });
 
-        // Copy details to clipboard (using execCommand for iframe compatibility)
+        // Copy summary to clipboard
         document.getElementById("copy-btn").addEventListener("click", () => {
-            const textToCopy = `Hey Wilfred! I said YES to lunch and spun the wheel — we're going to ${chosenPlace}! 🍜🎉`;
+            const personName = document.getElementById("guest-name").value.trim() || "I";
+            const textToCopy = `${personName} confirmed lunch! Area: ${chosenLocation} | Food Spot: ${chosenFoodSpot} 🍜🎉`;
             const tempInput = document.createElement("textarea");
             tempInput.value = textToCopy;
             document.body.appendChild(tempInput);
