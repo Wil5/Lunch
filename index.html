@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Want to go have lunch? 🍜</title>
+    <title>Will You Go to Lunch With Me? 🍜</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Fredoka & Inter -->
@@ -50,15 +50,97 @@
         .pointer-ticking {
             animation: pointerTick 0.15s infinite;
         }
+        /* Gentle wobble for background meme stickers */
+        @keyframes memeBob {
+            0%, 100% { transform: translateY(0px) rotate(-4deg) scale(1); }
+            50% { transform: translateY(-14px) rotate(5deg) scale(1.04); }
+        }
+        .animate-meme {
+            animation: memeBob 5.5s ease-in-out infinite;
+        }
+        .animate-meme-slow {
+            animation: memeBob 7s ease-in-out 1.5s infinite;
+        }
     </style>
 </head>
 <body class="flex items-center justify-center p-4 relative select-none">
 
-    <!-- Decorative Floating Food Emojis -->
-    <div class="fixed top-10 left-8 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float">🍜</div>
-    <div class="fixed bottom-12 left-12 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float-delayed">🥟</div>
-    <div class="fixed top-16 right-10 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float-delayed">🧋</div>
-    <div class="fixed bottom-10 right-8 text-4xl sm:text-5xl opacity-40 pointer-events-none animate-float">🍛</div>
+    <!-- Decorative Floating Meme Logos & Food Stickers -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <!-- Top-Left: Pepe the Frog (Custom Crisp SVG Sticker) -->
+        <div class="fixed top-6 left-4 sm:top-10 sm:left-10 opacity-75 animate-meme drop-shadow-md">
+            <svg class="w-16 h-16 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="56" fill="#DCFCE7" stroke="#22C55E" stroke-width="4"/>
+                <!-- Pepe Head -->
+                <path d="M26 68C24 52 34 38 48 36C52 28 62 28 66 36C72 28 84 28 88 38C96 44 98 58 94 70C90 84 74 92 58 92C40 92 28 82 26 68Z" fill="#4ADE80" stroke="#15803D" stroke-width="3.5"/>
+                <!-- Left Eye -->
+                <ellipse cx="52" cy="44" rx="11" ry="8" fill="white" stroke="#15803D" stroke-width="2.5"/>
+                <circle cx="54" cy="44" r="4" fill="#1E293B"/>
+                <path d="M41 42C45 39 57 39 63 42" stroke="#15803D" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Right Eye -->
+                <ellipse cx="76" cy="44" rx="11" ry="8" fill="white" stroke="#15803D" stroke-width="2.5"/>
+                <circle cx="78" cy="44" r="4" fill="#1E293B"/>
+                <path d="M65 42C70 39 82 39 87 42" stroke="#15803D" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Smug / Hungry Lips -->
+                <path d="M42 70C54 75 74 75 88 68C84 78 72 82 58 82C48 82 42 76 42 70Z" fill="#F87171" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M43 70C56 74 73 74 87 68" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="block text-center text-[10px] font-playful font-bold text-emerald-800 bg-white/80 rounded-full px-2 py-0.5 -mt-2 shadow-sm">feels hungry man</span>
+        </div>
+
+        <!-- Bottom-Right: Happy Pepe / Smug Pepe -->
+        <div class="fixed bottom-6 right-4 sm:bottom-10 sm:right-10 opacity-75 animate-meme-slow drop-shadow-md">
+            <svg class="w-16 h-16 sm:w-24 sm:h-24" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="56" fill="#FEF9C3" stroke="#EAB308" stroke-width="4"/>
+                <!-- Pepe Face -->
+                <path d="M26 68C24 52 34 38 48 36C52 28 62 28 66 36C72 28 84 28 88 38C96 44 98 58 94 70C90 84 74 92 58 92C40 92 28 82 26 68Z" fill="#4ADE80" stroke="#15803D" stroke-width="3.5"/>
+                <!-- Happy Eyes -->
+                <ellipse cx="52" cy="45" rx="10" ry="7" fill="white" stroke="#15803D" stroke-width="2.5"/>
+                <circle cx="53" cy="45" r="3.5" fill="#1E293B"/>
+                <ellipse cx="76" cy="45" rx="10" ry="7" fill="white" stroke="#15803D" stroke-width="2.5"/>
+                <circle cx="77" cy="45" r="3.5" fill="#1E293B"/>
+                <!-- Big Grin -->
+                <path d="M40 66C52 82 76 82 88 66C78 72 52 72 40 66Z" fill="#FB7185" stroke="#991B1B" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+            <span class="block text-center text-[10px] font-playful font-bold text-amber-800 bg-white/80 rounded-full px-2 py-0.5 -mt-2 shadow-sm">say yes bro</span>
+        </div>
+
+        <!-- Top-Right: Doge Meme Badge -->
+        <div class="fixed top-8 right-4 sm:top-12 sm:right-12 opacity-75 animate-meme-slow drop-shadow-md">
+            <div class="bg-amber-100/90 border-2 border-amber-400 rounded-2xl px-3 py-2 text-center shadow-md rotate-6">
+                <div class="text-3xl sm:text-4xl">🐕</div>
+                <div class="font-playful text-[10px] sm:text-xs font-bold text-amber-900 leading-tight">
+                    much hunger<br><span class="text-rose-600">very lunch</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom-Left: "This Is Fine" Meme Badge -->
+        <div class="fixed bottom-8 left-4 sm:bottom-12 sm:left-12 opacity-75 animate-meme drop-shadow-md">
+            <div class="bg-orange-100/90 border-2 border-orange-400 rounded-2xl px-3 py-2 text-center shadow-md -rotate-6">
+                <div class="text-3xl sm:text-4xl">🐶🔥</div>
+                <div class="font-playful text-[10px] sm:text-xs font-bold text-orange-900 leading-tight">
+                    stomach empty<br><span class="text-rose-600">this is fine</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mid-Left: Stonks Meme Sticker -->
+        <div class="hidden md:flex fixed top-1/2 left-8 -translate-y-1/2 opacity-70 animate-meme-slow flex-col items-center bg-indigo-100/90 border-2 border-indigo-400 rounded-2xl px-3 py-2 shadow-md -rotate-3">
+            <span class="text-3xl">📈🤵</span>
+            <span class="font-playful text-xs font-bold text-indigo-900">LUNCH STONKS</span>
+        </div>
+
+        <!-- Mid-Right: Crying Cat / Food Sticker -->
+        <div class="hidden md:flex fixed top-1/2 right-8 -translate-y-1/2 opacity-70 animate-meme flex-col items-center bg-rose-100/90 border-2 border-rose-400 rounded-2xl px-3 py-2 shadow-md rotate-3">
+            <span class="text-3xl">😿🍜</span>
+            <span class="font-playful text-xs font-bold text-rose-900">pls feed me</span>
+        </div>
+
+        <!-- Extra Floating Food Emojis -->
+        <div class="fixed top-1/4 left-1/4 text-3xl opacity-30 animate-float">🧋</div>
+        <div class="fixed bottom-1/4 right-1/4 text-3xl opacity-30 animate-float-delayed">🥟</div>
+    </div>
 
     <!-- Main Card Container -->
     <main class="w-full max-w-lg bg-white/90 backdrop-blur-md rounded-3xl shadow-2xl border border-rose-100 p-6 sm:p-10 text-center relative z-10 transition-all duration-500">
@@ -71,10 +153,10 @@
             <div class="space-y-2">
                 <span class="inline-block px-3 py-1 bg-rose-100 text-rose-600 rounded-full text-xs font-semibold tracking-wider uppercase">Important Question</span>
                 <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 leading-tight">
-                    How about <span class="text-rose-500">lunch</span> ? 🍽️
+                    Will you go to <span class="text-rose-500">lunch</span> with me? 🍽️
                 </h1>
                 <p id="subtext-1" class="text-gray-500 text-sm sm:text-base">
-                    Gossip party, zero regrets, 67, huss huss huss!
+                    Good food, great company, zero regrets!
                 </p>
             </div>
 
@@ -264,7 +346,7 @@
         // ==========================================
         // CONFIGURATION & DATA
         // ==========================================
-        const GOOGLE_SHEET_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxlNp_KggOfoCkE6zmkH0D8agXR6Z0dNZVV5dEGMY1CAQnEVEp3xsV30qoG40RU3HNo/exec";
+        const GOOGLE_SHEET_WEB_APP_URL = "";
 
         const LOCATIONS = [
             "Dhoby Ghaut",
@@ -278,59 +360,59 @@
 
         const FOOD_SPOTS_BY_LOCATION = {
             "Dhoby Ghaut": [
-                "Five Guys (Plaza Sing)",
                 "Kopitiam",
+                "Mac Donald's",
                 "Tim Ho Wan",
                 "Nana Original Thai",
-                "McDonald's",
+                "Sukya",
                 "Go There Then See"
             ],
             "Farrer Park": [
+                "Hankang Pocha",
+                "KFC",
                 "Sukiya",
-                "Dim Sum Place",
-                "Kok Sen Zi Char",
-                "McDonald's",
+                "Daily Dim Sum",
                 "Scissors Cut Curry Rice",
                 "Go There Then See"
             ],
             "Tekka Market": [
-                "Fish Soup",
+                "Yong Tau Foo",
                 "Heng Gi Goose & Duck",
                 "Whampoa Prawn Noodle",
-                "Yong Tau Foo",
+                "Fish Soup",
                 "Chicken Rice",
-                "545 Whampoa Prawn"
+                "Go There Then See"
             ],
             "Bugis": [
-                "Maxwell Food Centre",
+                "Ma La Xiang Guo",
                 "Albert Centre Hawker",
-                "Chinatown Complex Food Centre",
+                "Bugis+",
                 "Josh's Grill",
-                "Koufu",
+                "Jollibee",
                 "Go There Then See"
             ],
             "Chinatown": [
-                "Chinatown Complex Food Centre",
-                "Maxwell Food Centre",
-                "Hong Lim Market & Food Centre",
-                "McDonald's",
-                "Chinatown Point",
+                "Tian Tian Chicken Rice",
+                "Liao Fan Hawker Chan",
+                "Song Fa Bak Kut Teh",
+                "Mac Donald's",
+                "Hong Lim Curry Mee",
                 "Go There Then See"
             ],
             "Suntec City": [
                 "Shake Shack",
-                "Fried Chicken Master",
-                "Sukiya",
-                "Astons",
                 "Matsuya",
+                "Mac Donald's",
+                "Guzman y Gomez",
+                "Sukiya",
                 "Go There Then See"
             ],
             "HarbourFront": [
-                "VivoCity Food Republic",
-                "Seah Im Food Centre",
-                "Kopitiam B1",
                 "Food Republic",
-                "Subway",
+                "B1 Kopitiam",
+                "Mac Donald's",
+                "Sean Imm Food Center",
+                "BatterCatch",
                 "Go There Then See"
             ]
         };
